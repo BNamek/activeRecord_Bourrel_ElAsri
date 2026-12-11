@@ -1,7 +1,4 @@
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 
 public class Personne {
@@ -50,7 +47,7 @@ public class Personne {
 
 
     public static ArrayList<Personne> findByName(String n) throws SQLException {
-        ArrayList<Personne> liste = new ArrayList<Personne>();
+        ArrayList<Personne> liste = new ArrayList<>();
         Connection connection = DBConnection.getInstance().getConnection();
 
         PreparedStatement ps = connection.prepareStatement("select * from Personne where nom = ?");
@@ -68,6 +65,66 @@ public class Personne {
         }
         return liste;
     }
+
+    public static void createTable() throws SQLException{
+        Connection connection = DBConnection.getInstance().getConnection();
+        String requete = "create table personne (id Integer auto_increment,nom Varchar(50), prenom Varchar(50),primary key(id))";
+        Statement s = connection.createStatement();
+        s.executeUpdate(requete);
+    }
+
+    public static void deleteTable() throws SQLException{
+        Connection connection = DBConnection.getInstance().getConnection();
+        String requete = "drop table personne";
+        Statement s = connection.createStatement();
+        s.executeUpdate(requete);
+    }
+
+    public void delete() throws SQLException {
+        if (this.id != -1) {
+            Connection connection = DBConnection.getInstance().getConnection();
+            PreparedStatement ps = connection.prepareStatement("delete from personne where id = ?");
+            ps.setInt(1,this.id);
+            ps.execute();
+            this.id = -1;
+        }
+    }
+
+    public void save() throws SQLException{
+        if (this.id == -1){
+            saveNew();
+        }else {
+            update();
+        }
+    }
+
+    private void saveNew() throws SQLException{
+        Connection connection = DBConnection.getInstance().getConnection();
+        String requete = "INSERT INTO personne (nom, prenom) VALUES (?, ?)";
+        PreparedStatement ps = connection.prepareStatement(requete,Statement.RETURN_GENERATED_KEYS);
+        ps.setString(1,this.nom);
+        ps.setString(2,this.prenom);
+
+        ps.execute();
+
+        ResultSet rs = ps.getGeneratedKeys();
+        if (rs.next()){
+            this.id = rs.getInt(1);
+        }
+
+    }
+
+    private void update() throws SQLException{
+        Connection connection = DBConnection.getInstance().getConnection();
+        PreparedStatement ps = connection.prepareStatement("update personne set nom = ?, prenom = ? where id = ?");
+        ps.setString(1,this.nom);
+        ps.setString(2,this.prenom);
+        ps.setInt(3,this.id);
+
+        ps.executeUpdate();
+    }
+
+
 
     public String getPrenom() {
         return prenom;
