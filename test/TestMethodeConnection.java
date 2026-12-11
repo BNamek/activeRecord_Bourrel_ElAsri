@@ -1,5 +1,7 @@
 import org.junit.jupiter.api.Test;
 
+import activeRecord.*;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 

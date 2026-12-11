@@ -1,3 +1,4 @@
+import activeRecord.DBConnection;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
